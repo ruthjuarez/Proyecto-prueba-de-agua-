@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aquasafe - Sistema de Monitoreo y Tratamiento de la Calidad de Agua</title>
+
+    <!-- Google Fonts para una tipografía ultra-premium -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <!-- Lucide Icons CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+
+    <!-- Chart.js CDN para analíticas dinámicas -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Canvas Confetti CDN para recompensar el tratamiento exitoso -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <!-- Estilos de la aplicación -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="dark-theme">
+
+    <!-- Capa de partículas de fondo para mayor profundidad visual -->
+    <div id="particle-container"></div>
+
+    <div class="app-container">
+
+        <!-- HEADER PRINCIPAL -->
+        <header class="app-header">
+            <div class="brand">
+                <div class="logo-icon-wrapper" style="width: 52px; height: 52px; background: #ffffff; border-radius: 50%; padding: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); border: 2px solid #0050ff; display: flex; align-items: center; justify-content: center;">
+                    <svg viewBox="0 0 100 100" style="width: 100%; height: 100%; display: block;">
+                        <!-- Outer dark blue circle -->
+                        <circle cx="50" cy="50" r="46" fill="none" stroke="#1d3557" stroke-width="2.5" />
+                        
+                        <!-- Water drop -->
+                        <path d="M 50,17 C 50,17 27,47 27,64 A 23,23 0 0,0 73,64 C 73,47 50,17 50,17 Z" fill="none" stroke="#0077b6" stroke-width="3" stroke-linejoin="round" />
+                        
+                        <!-- Waves inside drop -->
+                        <path d="M 31.5,67 C 39.5,73 44.5,61 50,67 C 55.5,73 60.5,61 68.5,67 C 65.5,71.5 61,73.5 50,73.5 C 39,73.5 34.5,71.5 31.5,67 Z" fill="#4ea8de" opacity="0.8" />
+                        <path d="M 29.5,63 C 37.5,69 42.5,57 50,63 C 57.5,69 62.5,57 70.5,63 C 67.5,72 59,74.5 50,74.5 C 41,74.5 32.5,72 29.5,63 Z" fill="#0096c7" />
+                        
+                        <!-- Sensor probe -->
+                        <rect x="47.5" y="42" width="5" height="16" rx="1.5" fill="#1d3557" />
+                        <circle cx="50" cy="50" r="1.2" fill="#ffffff" />
+                        <path d="M 50,58 L 50,65" stroke="#1d3557" stroke-width="2" stroke-linecap="round" />
+                        <line x1="50" y1="42" x2="50" y2="35" stroke="#1d3557" stroke-width="1.5" />
+                        
+                        <!-- WiFi signal arcs -->
+                        <path d="M 47,31 A 3.5,3.5 0 0,1 53,31" fill="none" stroke="#1d3557" stroke-width="1.2" stroke-linecap="round" />
+                        <path d="M 44.5,28 A 7,7 0 0,1 55.5,28" fill="none" stroke="#1d3557" stroke-width="1.2" stroke-linecap="round" />
+                        <path d="M 42,25 A 10.5,10.5 0 0,1 58,25" fill="none" stroke="#1d3557" stroke-width="1.2" stroke-linecap="round" />
+                        
+                        <!-- Green leaf -->
+                        <path d="M 65.5,46 C 69,35 79,34 82.5,29 C 81.5,41 74.5,49.5 67,50.5 Z" fill="#52b788" />
+                        <path d="M 66.5,47 C 73,40.5 81.5,29.5 81.5,29.5" fill="none" stroke="#2d6a4f" stroke-width="0.8" />
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1 style="font-family: var(--font-heading); font-weight: 800; font-size: 1.8rem; letter-spacing: 1px; color: #ffffff; text-shadow: 0 2px 4px rgba(0,0,0,0.3);">AQUASAFE</h1>
+                    <span class="subtitle" style="font-size: 0.78rem; font-weight: 600; letter-spacing: 0.5px; color: var(--text-secondary); text-transform: uppercase;">Sistema de Monitoreo y Tratamiento de la Calidad de Agua</span>
+                </div>
+            </div>
+
+            <div class="header-status">
+                <div class="status-indicator">
+                    <span class="status-dot green-pulse" id="system-pulse"></span>
+                    <span id="system-status-text">SISTEMA OPERATIVO</span>
+                </div>
+                <div class="divider"></div>
+                <div class="mode-badge"
+                    style="color: var(--accent-cyan); border-color: rgba(0, 240, 255, 0.25); background: rgba(0, 240, 255, 0.08); display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.9rem; border-radius: 30px;">
+                    <i data-lucide="clock" class="badge-icon"
+                        style="width: 14px; height: 14px; color: var(--accent-cyan);"></i>
+                    <span id="live-clock"
+                        style="font-family: var(--font-mono); font-size: 0.95rem; font-weight: 500; letter-spacing: 0.5px;">00:00:00</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- DASHBOARD GRID -->
+        <main class="dashboard-grid">
+
+            <!-- SECCIÓN 1: SENSORES EN TIEMPO REAL (IZQUIERDA) -->
+            <section class="grid-section col-sensors">
+
+                <!-- CARD PH -->
+                <div class="dashboard-card sensor-card glass" id="card-ph">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i data-lucide="droplet" class="title-icon icon-ph"></i>
+                            <span>Sensor de pH</span>
+                        </div>
+                        <span class="sensor-range">0.0 - 14.0 pH</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="gauge-wrapper">
+                            <svg class="gauge-svg" viewBox="0 0 100 100">
+                                <circle class="gauge-bg" cx="50" cy="50" r="40" />
+                                <circle id="gauge-ph-progress" class="gauge-progress" cx="50" cy="50" r="40" />
+                            </svg>
+                            <div class="gauge-content">
+                                <span class="gauge-value" id="val-ph">7.2</span>
+                                <span class="gauge-unit">pH</span>
+                            </div>
+                        </div>
+                        <div class="sensor-stats">
+                            <span class="status-pill status-neutral" id="pill-ph">Neutro</span>
+                            <div class="sensor-feedback" id="feedback-ph">Nivel de pH óptimo y seguro</div>
+                        </div>
+                    </div>
+                </div>
+                <!-- CARD TURBIDEZ -->
+                <div class="dashboard-card sensor-card glass" id="card-turbidity">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i data-lucide="waves" class="title-icon icon-turb"></i>
+                            <span>Turbidez del Agua</span>
+                        </div>
+                        <span class="sensor-range">0 - 20 NTU</span>
+                    </div>
+                    <div class="card-body">
+                        <!-- Visualizador de turbulencia del agua -->
+                        <div class="turbidity-visualizer" id="turb-visualizer">
+                            <div class="water-turb-layer"></div>
+                            <!-- Partículas flotantes dinámicas en JS -->
+                            <div class="particles-overlay" id="turb-particles"></div>
+                            <div class="turbidity-overlay-val">
+                                <span id="val-turb">0.8</span>
+                                <span class="unit">NTU</span>
+                            </div>
+                        </div>
+                        <div class="sensor-stats">
+                            <span class="status-pill status-excellent" id="pill-turb">Excelente</span>
+                            <div class="sensor-feedback" id="feedback-turb">Agua cristalina libre de sólidos</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARD NIVEL DE AGUAS (DOBLE TANQUE) -->
+                <div class="dashboard-card sensor-card glass" id="card-level">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i data-lucide="cylinder" class="title-icon icon-level"></i>
+                            <span>Niveles de Tanques</span>
+                        </div>
+                        <span class="sensor-range">Límites: 15% - 90%</span>
+                    </div>
+                    <div class="card-body tank-body">
+                        <div class="dual-tank-wrapper">
+                            <!-- Tanque de Alimentación -->
+                            <div class="tank-container-mini">
+                                <div class="tank-title-mini">Alimentación (Sup.)</div>
+                                <div class="tank-frame-mini">
+                                    <div class="tank-water-wrapper">
+                                        <div class="tank-water" id="tank-feed-fill" style="height: 75%;">
+                                            <div class="water-wave wave-1"></div>
+                                            <div class="water-wave wave-2"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="tank-stats-mini">
+                                    <span class="val" id="val-feed-percent">75.0%</span>
+                                    <span class="liters" id="val-feed-liters">375 L</span>
+                                </div>
+                            </div>
+
+                            <!-- Tanque de Almacenamiento -->
+                            <div class="tank-container-mini">
+                                <div class="tank-title-mini">Almacenamiento (Int.)</div>
+                                <div class="tank-frame-mini">
+                                    <div class="tank-water-wrapper">
+                                        <div class="tank-water" id="tank-storage-fill" style="height: 75%;">
+                                            <div class="water-wave wave-1"></div>
+                                            <div class="water-wave wave-2"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="tank-stats-mini">
+                                    <span class="val" id="val-storage-percent">75.0%</span>
+                                    <span class="liters" id="val-storage-liters">375 L</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sensor-stats" style="margin-top: 1rem;">
+                            <span class="status-pill status-neutral" id="pill-level">Óptimo</span>
+                            <div class="sensor-feedback" id="feedback-level">Volumen de agua seguro</div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- SECCIÓN 2: CONTROLADORES Y ACTUADORES (CENTRO) -->
+            <section class="grid-section col-controls">
+
+                <!-- AUTOMATIZACIÓN INTELIGENTE (MAIN TOGGLE) -->
+                <div class="dashboard-card action-card glass highlight-card" id="card-auto">
+                    <div class="auto-header">
+                        <div class="auto-brand">
+                            <i data-lucide="refresh-cw" class="auto-icon" id="pid-icon-rotate"></i>
+                            <div>
+                                <h3>Control de Bucle Cerrado</h3>
+                                <p class="desc">Regulación PID de retroalimentación para mantener niveles y pH óptimos.</p>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <button class="btn btn-sm btn-outline" id="btn-toggle-pid-details" style="padding: 0.35rem 0.7rem; font-size: 0.75rem; display: flex; align-items: center; gap: 0.4rem; border-color: rgba(0, 240, 255, 0.2); background: rgba(0, 240, 255, 0.03);">
+                                <i data-lucide="sliders" style="width: 14px; height: 14px; color: var(--accent-cyan);"></i>
+                                <span style="font-weight: 600;">Sintonizar PID</span>
+                            </button>
+                            <div class="switch-container">
+                                <label class="switch">
+                                    <input type="checkbox" id="toggle-auto-mode" checked>
+                                    <span class="slider round"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Panel expandible de parámetros PID -->
+                    <div id="pid-settings-panel" style="display: none; padding: 0 1.4rem 1.4rem 1.4rem; border-top: 1px solid rgba(0, 240, 255, 0.15); background: rgba(10, 20, 38, 0.35); transition: all 0.4s ease;">
+                        <div class="pid-settings-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.2rem;">
+                            <!-- PID Nivel -->
+                            <div class="pid-col" style="border-right: 1px solid rgba(255, 255, 255, 0.05); padding-right: 1rem;">
+                                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.7rem;">
+                                    <span style="font-size: 0.85rem; font-weight: 700; color: var(--accent-cyan); display: flex; align-items: center; gap: 0.3rem;"><i data-lucide="cylinder" style="width: 13px; height: 13px;"></i>Bucle Nivel</span>
+                                    <span style="font-size: 0.7rem; color: var(--text-secondary); font-family: var(--font-mono); font-weight: 500;" id="pid-level-error">Error: 0.0</span>
+                                </div>
+                                <div class="pid-inputs" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem;">
+                                    <div class="pid-input-group">
+                                        <label style="font-size: 0.65rem; color: var(--text-muted); display: block; font-weight: 600; margin-bottom: 3px;">Kp</label>
+                                        <input type="number" id="pid-level-kp" step="0.05" min="0" max="10" value="0.5" style="width: 100%; font-size: 0.75rem; background: rgba(0,0,0,0.3); border: 1px solid var(--border-card); border-radius: 6px; padding: 0.3rem; color: #fff; font-family: var(--font-mono); text-align: center;">
+                                    </div>
+                                    <div class="pid-input-group">
+                                        <label style="font-size: 0.65rem; color: var(--text-muted); display: block; font-weight: 600; margin-bottom: 3px;">Ki</label>
+                                        <input type="number" id="pid-level-ki" step="0.005" min="0" max="2" value="0.04" style="width: 100%; font-size: 0.75rem; background: rgba(0,0,0,0.3); border: 1px solid var(--border-card); border-radius: 6px; padding: 0.3rem; color: #fff; font-family: var(--font-mono); text-align: center;">
+                                    </div>
+                                    <div class="pid-input-group">
+                                        <label style="font-size: 0.65rem; color: var(--text-muted); display: block; font-weight: 600; margin-bottom: 3px;">Kd</label>
+                                        <input type="number" id="pid-level-kd" step="0.01" min="0" max="5" value="0.15" style="width: 100%; font-size: 0.75rem; background: rgba(0,0,0,0.3); border: 1px solid var(--border-card); border-radius: 6px; padding: 0.3rem; color: #fff; font-family: var(--font-mono); text-align: center;">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- PID pH -->
+                            <div class="pid-col" style="padding-left: 0.2rem;">
+                                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.7rem;">
+                                    <span style="font-size: 0.85rem; font-weight: 700; color: var(--accent-purple); display: flex; align-items: center; gap: 0.3rem;"><i data-lucide="droplet" style="width: 13px; height: 13px;"></i>Bucle pH</span>
+                                    <span style="font-size: 0.7rem; color: var(--text-secondary); font-family: var(--font-mono); font-weight: 500;" id="pid-ph-error">Error: 0.0</span>
+                                </div>
+                                <div class="pid-inputs" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem;">
+                                    <div class="pid-input-group">
+                                        <label style="font-size: 0.65rem; color: var(--text-muted); display: block; font-weight: 600; margin-bottom: 3px;">Kp</label>
+                                        <input type="number" id="pid-ph-kp" step="0.1" min="0" max="10" value="1.8" style="width: 100%; font-size: 0.75rem; background: rgba(0,0,0,0.3); border: 1px solid var(--border-card); border-radius: 6px; padding: 0.3rem; color: #fff; font-family: var(--font-mono); text-align: center;">
+                                    </div>
+                                    <div class="pid-input-group">
+                                        <label style="font-size: 0.65rem; color: var(--text-muted); display: block; font-weight: 600; margin-bottom: 3px;">Ki</label>
+                                        <input type="number" id="pid-ph-ki" step="0.01" min="0" max="2" value="0.15" style="width: 100%; font-size: 0.75rem; background: rgba(0,0,0,0.3); border: 1px solid var(--border-card); border-radius: 6px; padding: 0.3rem; color: #fff; font-family: var(--font-mono); text-align: center;">
+                                    </div>
+                                    <div class="pid-input-group">
+                                        <label style="font-size: 0.65rem; color: var(--text-muted); display: block; font-weight: 600; margin-bottom: 3px;">Kd</label>
+                                        <input type="number" id="pid-ph-kd" step="0.05" min="0" max="5" value="0.3" style="width: 100%; font-size: 0.75rem; background: rgba(0,0,0,0.3); border: 1px solid var(--border-card); border-radius: 6px; padding: 0.3rem; color: #fff; font-family: var(--font-mono); text-align: center;">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SENSORES DE CAUDAL -->
+                <div class="dashboard-card action-card glass" id="card-flowmeters">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i data-lucide="activity" class="title-icon text-cyan"></i>
+                            <span>Monitoreo de Caudal (Sensores)</span>
+                        </div>
+                        <span class="badge" id="hydraulic-flow">Flujo: Estable</span>
+                    </div>
+                    <div class="card-body">
+                        <!-- Sensor Caudal Entrada -->
+                        <div class="flowmeter-group" style="margin-bottom: 1.2rem;">
+                            <div class="control-label-wrapper"
+                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <span class="control-label"
+                                    style="font-size: 0.8rem; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 0.4rem;">
+                                    <i data-lucide="arrow-down-to-dot" class="sub-icon text-cyan"
+                                        style="width: 15px; height: 15px;"></i>
+                                    Sensor Entrada (Afluente)
+                                </span>
+                                <span class="control-val" id="val-inlet-flow"
+                                    style="font-family: var(--font-mono); font-size: 0.85rem; font-weight: 700; background: rgba(255,255,255,0.03); padding: 0.15rem 0.5rem; border-radius: 6px; border: 1px solid rgba(255,255,255,0.05);">3.0
+                                    L/s</span>
+                            </div>
+                            <div class="indicator-bar-container"
+                                style="width: 100%; height: 8px; background: #0f1828; border-radius: 4px; overflow: hidden; position: relative;">
+                                <div class="indicator-bar" id="progress-inlet"
+                                    style="height: 100%; width: 30%; background: var(--grad-cyan); transition: width 0.3s ease;">
+                                </div>
+                            </div>
+                            <div class="range-slider-wrapper" style="margin-top: 0.6rem;">
+                                <input type="range" id="slider-inlet" class="range-slider" min="0" max="10" step="0.1" value="3.0">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TELEMETRÍA Y ENERGÍA SOLAR -->
+                <div class="dashboard-card action-card glass" id="card-telemetry">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i data-lucide="sun" class="title-icon text-amber"></i>
+                            <span>Energía y Telemetría</span>
+                        </div>
+                        <span class="badge-active active" id="battery-status-badge">Solar Activa</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="telemetry-grid">
+                            <!-- Estado de Batería -->
+                            <div class="telemetry-module battery-module">
+                                <div class="module-title-wrapper" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                                    <span class="module-title">Batería Solar</span>
+                                    <span class="percent" id="battery-percent" style="font-family: var(--font-mono); font-weight: 700; font-size: 0.9rem;">85.0%</span>
+                                </div>
+                                <div class="battery-visual-container" style="display: flex; align-items: center; gap: 0.8rem;">
+                                    <div class="battery-icon-wrapper" style="position: relative;">
+                                        <i data-lucide="battery" id="battery-icon" style="width: 24px; height: 24px; color: var(--accent-emerald);"></i>
+                                        <i data-lucide="zap" id="battery-charge-icon" style="width: 12px; height: 12px; color: var(--accent-cyan); position: absolute; top: 6px; left: 6px; display: block;"></i>
+                                    </div>
+                                    <div class="indicator-bar-container" style="flex-grow: 1;">
+                                        <div class="indicator-bar" id="battery-bar" style="width: 85%; background: var(--grad-emerald); box-shadow: 0 0 6px rgba(0, 230, 118, 0.3);"></div>
+                                    </div>
+                                </div>
+                                <div class="module-footer" style="margin-top: 0.4rem; font-size: 0.7rem; color: var(--text-secondary);">
+                                    <span id="battery-status-text">Cargando desde panel solar</span>
+                                </div>
+                            </div>
+
+                            <!-- Coordenadas y Día -->
+                            <div class="telemetry-module info-module" style="display: flex; flex-direction: column; gap: 0.8rem;">
+                                <!-- Coordenadas -->
+                                <div class="telemetry-info-row" style="display: flex; align-items: center; gap: 0.6rem;">
+                                    <div class="info-icon-box" style="width: 28px; height: 28px; background: rgba(0, 240, 255, 0.08); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: 6px; display: flex; align-items: center; justify-content: center;">
+                                        <i data-lucide="map-pin" style="width: 14px; height: 14px; color: var(--accent-cyan);"></i>
+                                    </div>
+                                    <div class="info-text">
+                                        <span style="font-size: 0.65rem; color: var(--text-muted); display: block; font-weight: 600; text-transform: uppercase;">Coordenadas GPS</span>
+                                        <span id="gps-coords" style="font-family: var(--font-mono); font-size: 0.8rem; font-weight: 600; color: #fff;">13.6929° N, 89.2182° W</span>
+                                    </div>
+                                </div>
+                                
+                                <!-- Día -->
+                                <div class="telemetry-info-row" style="display: flex; align-items: center; gap: 0.6rem;">
+                                    <div class="info-icon-box" style="width: 28px; height: 28px; background: rgba(168, 85, 247, 0.08); border: 1px solid rgba(168, 85, 247, 0.2); border-radius: 6px; display: flex; align-items: center; justify-content: center;">
+                                        <i data-lucide="calendar" style="width: 14px; height: 14px; color: var(--accent-purple);"></i>
+                                    </div>
+                                    <div class="info-text">
+                                        <span style="font-size: 0.65rem; color: var(--text-muted); display: block; font-weight: 600; text-transform: uppercase;">Día de Operación</span>
+                                        <span id="current-day" style="font-size: 0.8rem; font-weight: 600; color: #fff;">Lunes, 08 de Junio</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- ESQUEMA DEL SISTEMA MÓVIL (FOTO) -->
+                <div class="dashboard-card action-card glass" id="card-schematic">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i data-lucide="settings" class="title-icon text-cyan"></i>
+                            <span>Esquema de Purificación Móvil</span>
+                        </div>
+                        <div class="schematic-badges" style="display: flex; gap: 0.5rem; align-items: center;">
+                            <span class="badge" id="filter-status">Inactivo</span>
+                            <span class="badge-active active" id="sterilization-badge"
+                                style="background: rgba(168, 85, 247, 0.08); border-color: rgba(168, 85, 247, 0.2); color: var(--accent-purple);">Estéril:
+                                99.9%</span>
+                        </div>
+                    </div>
+                    <div class="card-body schematic-body" style="padding: 1rem;">
+                        <!-- SVG ESQUEMA -->
+                        <div class="svg-schematic-container">
+                            <svg id="schematic-svg" viewBox="0 0 400 320" xmlns="http://www.w3.org/2000/svg"
+                                style="width: 100%; height: auto; display: block;">
+                                <!-- Definición de gradientes y filtros -->
+                                <defs>
+                                    <linearGradient id="metal-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#cfd8dc" />
+                                        <stop offset="50%" stop-color="#90a4ae" />
+                                        <stop offset="100%" stop-color="#37474f" />
+                                    </linearGradient>
+                                    <linearGradient id="purple-uv" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#a855f7" stop-opacity="0.3" />
+                                        <stop offset="50%" stop-color="#d946ef" stop-opacity="1" />
+                                        <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.3" />
+                                    </linearGradient>
+                                    <linearGradient id="water-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                        <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.5" />
+                                        <stop offset="100%" stop-color="#0050ff" stop-opacity="0.8" />
+                                    </linearGradient>
+                                    <filter id="glow-purple" x="-20%" y="-20%" width="140%" height="140%">
+                                        <feGaussianBlur stdDeviation="5" result="blur" />
+                                        <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                                    </filter>
+                                    <filter id="glow-cyan" x="-20%" y="-20%" width="140%" height="140%">
+                                        <feGaussianBlur stdDeviation="3" result="blur" />
+                                        <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                                    </filter>
+                                </defs>
+
+                                <!-- RUEDAS DEL SISTEMA MÓVIL -->
+                                <circle cx="120" cy="305" r="12" fill="#1e293b" stroke="#475569" stroke-width="2" />
+                                <circle cx="120" cy="305" r="5" fill="#0f172a" />
+                                <circle cx="280" cy="305" r="12" fill="#1e293b" stroke="#475569" stroke-width="2" />
+                                <circle cx="280" cy="305" r="5" fill="#0f172a" />
+
+                                <!-- GABINETE MÓVIL (CUERPO PRINCIPAL) -->
+                                <rect x="80" y="160" width="240" height="135" rx="10" fill="#1d2d44" stroke="#3e5c76"
+                                    stroke-width="3" />
+                                <!-- Puerta de gabinete semi-transparente para ver interior -->
+                                <rect x="85" y="165" width="112" height="125" rx="5" fill="rgba(15, 23, 42, 0.6)"
+                                    stroke="#475569" stroke-dasharray="4" />
+                                <rect x="203" y="165" width="112" height="125" rx="5" fill="rgba(15, 23, 42, 0.4)"
+                                    stroke="#475569" />
+                                <circle cx="215" cy="225" r="4" fill="#94a3b8" /> <!-- Pomo puerta -->
+
+                                <!-- TANQUE DE ALMACENAMIENTO INTERNO (Fondo Gabinete) -->
+                                <rect x="95" y="180" width="90" height="95" rx="8" fill="#e2e8f0" stroke="#cbd5e1"
+                                    stroke-width="2" opacity="0.4" />
+                                <rect id="svg-storage-water" x="96" y="240" width="88" height="34" rx="2"
+                                    fill="url(#water-grad)" opacity="0.75" />
+
+                                <!-- FILTROS VERTICALES DENTRO DEL GABINETE (4 cartuchos) -->
+                                <!-- Filtro 1: Sedimento (Blanco) -->
+                                <g id="svg-filter-sediment" class="svg-clickable-filter" style="cursor: pointer;">
+                                    <rect x="208" y="180" width="18" height="70" rx="3" fill="#ffffff" stroke="#cbd5e1"
+                                        stroke-width="2" />
+                                    <rect x="206" y="175" width="22" height="7" rx="1" fill="#475569" />
+                                </g>
+                                <!-- Filtro 2: Carbón Block (Azul) -->
+                                <g id="svg-filter-carbon-block" class="svg-clickable-filter" style="cursor: pointer;">
+                                    <rect x="234" y="180" width="18" height="70" rx="3" fill="#3b82f6" stroke="#2563eb"
+                                        stroke-width="2" />
+                                    <rect x="232" y="175" width="22" height="7" rx="1" fill="#1e3a8a" />
+                                </g>
+                                <!-- Filtro 3: GAC (Transparente con gránulos) -->
+                                <g id="svg-filter-gac" class="svg-clickable-filter" style="cursor: pointer;">
+                                    <rect x="260" y="180" width="18" height="70" rx="3" fill="rgba(255, 255, 255, 0.15)"
+                                        stroke="#94a3b8" stroke-width="2" />
+                                    <!-- Gránulos simulados -->
+                                    <rect x="260" y="180" width="18" height="70" rx="3" fill="none" />
+                                    <circle cx="264" cy="190" r="1.5" fill="#475569" />
+                                    <circle cx="270" cy="195" r="1.5" fill="#475569" />
+                                    <circle cx="266" cy="205" r="1.5" fill="#475569" />
+                                    <circle cx="272" cy="215" r="1.5" fill="#475569" />
+                                    <circle cx="265" cy="230" r="1.5" fill="#475569" />
+                                    <circle cx="271" cy="240" r="1.5" fill="#475569" />
+                                    <rect x="258" y="175" width="22" height="7" rx="1" fill="#475569" />
+                                </g>
+                                <!-- Filtro 4: DI / Pulidor (Blanco) -->
+                                <g id="svg-filter-di" class="svg-clickable-filter" style="cursor: pointer;">
+                                    <rect x="286" y="180" width="18" height="70" rx="3" fill="#ffffff" stroke="#cbd5e1"
+                                        stroke-width="2" />
+                                    <rect x="284" y="175" width="22" height="7" rx="1" fill="#475569" />
+                                </g>
+
+                                <!-- TANQUE DE ALIMENTACIÓN SUPERIOR (Transparente, 500L) -->
+                                <rect x="90" y="45" width="120" height="70" rx="5" fill="none" stroke="#cbd5e1"
+                                    stroke-width="2.5" />
+                                <rect id="svg-feed-water" x="91" y="62.5" width="118" height="51.5" rx="2"
+                                    fill="url(#water-grad)" />
+                                <!-- Boya roja en tanque superior -->
+                                <circle cx="105" cy="68" r="5" fill="#ef4444" />
+                                <line x1="105" y1="68" x2="100" y2="48" stroke="#334155" stroke-width="1.5" />
+                                <!-- Escala de nivel 500L -->
+                                <line x1="205" y1="55" x2="210" y2="55" stroke="#94a3b8" stroke-width="1.5" />
+                                <line x1="205" y1="80" x2="210" y2="80" stroke="#94a3b8" stroke-width="1.5" />
+                                <line x1="205" y1="105" x2="210" y2="105" stroke="#94a3b8" stroke-width="1.5" />
+                                <text x="214" y="58" font-family="'JetBrains Mono'" font-size="7"
+                                    fill="#64748b">500</text>
+                                <text x="214" y="83" font-family="'JetBrains Mono'" font-size="7"
+                                    fill="#64748b">250</text>
+
+                                <!-- MEMBRANA DE ÓSMOSIS INVERSA (Cilindro Blanco Horizontal) -->
+                                <g id="svg-ro-membrane" class="svg-clickable-stage" style="cursor: pointer;">
+                                    <rect x="130" y="123" width="100" height="20" rx="6" fill="#f8fafc" stroke="#cbd5e1"
+                                        stroke-width="2" />
+                                    <rect x="230" y="127" width="6" height="12" rx="1" fill="#94a3b8" />
+                                    <rect x="124" y="127" width="6" height="12" rx="1" fill="#94a3b8" />
+                                    <!-- Abrazaderas de montaje -->
+                                    <rect x="145" y="120" width="6" height="26" rx="1" fill="#64748b" />
+                                    <rect x="210" y="120" width="6" height="26" rx="1" fill="#64748b" />
+                                    <!-- Texto 'RO' sutil -->
+                                    <text x="145" y="136" font-family="'Outfit'" font-size="8" font-weight="700"
+                                        fill="#94a3b8">RO MEMBRANE</text>
+                                </g>
+
+                                <!-- ESTERILIZADOR UV (Cilindro de Acero con indicador púrpura) -->
+                                <g id="svg-uv-sterilizer" class="svg-clickable-stage" style="cursor: pointer;">
+                                    <rect x="235" y="125" width="85" height="16" rx="4" fill="url(#metal-grad)"
+                                        stroke="#475569" stroke-width="1.5" />
+                                    <!-- Anillos extremos -->
+                                    <rect x="232" y="123" width="3" height="20" rx="1" fill="#334155" />
+                                    <rect x="320" y="123" width="3" height="20" rx="1" fill="#334155" />
+                                    <!-- Cámara de luz UV (Efecto neón dinámico) -->
+                                    <rect id="svg-uv-glow" x="245" y="129" width="65" height="8" rx="2"
+                                        fill="url(#purple-uv)" opacity="0" filter="url(#glow-purple)" />
+                                    <!-- Indicador LED UV -->
+                                    <circle id="svg-uv-led" cx="277" cy="133" r="3" fill="#64748b" />
+                                </g>
+
+                                <!-- TUBERÍAS / MANGUERAS DE FLUJO DE AGUA -->
+                                <!-- Tubo 1: Entrada -> Tanque Superior -->
+                                <path id="svg-pipe-inlet" d="M 40,80 L 90,80" fill="none" stroke="#475569"
+                                    stroke-width="3.5" stroke-linecap="round" />
+                                <!-- Tubo 2: Tanque Superior -> Entrada Filtros -->
+                                <path id="svg-pipe-feed" d="M 150,115 L 150,150 L 218,150 L 218,175" fill="none"
+                                    stroke="#475569" stroke-width="3" />
+                                <!-- Tubo 3: Salida Filtros -> Ósmosis Inversa -->
+                                <path id="svg-pipe-filters-to-ro" d="M 296,175 L 296,155 L 180,155 L 180,143"
+                                    fill="none" stroke="#475569" stroke-width="3" />
+                                <!-- Tubo 4: Ósmosis -> UV Sterilizer -->
+                                <path id="svg-pipe-ro-to-uv" d="M 230,133 L 235,133" fill="none" stroke="#475569"
+                                    stroke-width="3" />
+                                <!-- Tubo 5: UV Sterilizer -> Tanque Almacenamiento -->
+                                <path id="svg-pipe-uv-to-storage" d="M 320,133 L 340,133 L 340,210 L 185,210"
+                                    fill="none" stroke="#475569" stroke-width="3" />
+                                <!-- Tubo 6: Tanque Almacenamiento -> Válvula Salida (Consumo) -->
+                                <path id="svg-pipe-outlet" d="M 95,240 L 40,240" fill="none" stroke="#475569"
+                                    stroke-width="3.5" stroke-linecap="round" />
+                            </svg>
+                        </div>
+
+                        <!-- PANEL RÁPIDO DE CONTROL DE ETAPAS -->
+                        <div class="filter-controls-grid">
+                            <button class="filter-btn-card" id="btn-filter-pre">
+                                <div class="filter-icon-box">
+                                    <i data-lucide="layers" class="filter-icon"></i>
+                                </div>
+                                <div class="filter-text">
+                                    <span class="name">Pre-Filtros</span>
+                                    <span class="status text-gray" id="status-filter-pre">DESACTIVADO</span>
+                                </div>
+                            </button>
+
+                            <button class="filter-btn-card" id="btn-filter-ro">
+                                <div class="filter-icon-box">
+                                    <i data-lucide="shield" class="filter-icon"></i>
+                                </div>
+                                <div class="filter-text">
+                                    <span class="name">Ósmosis Inv.</span>
+                                    <span class="status text-gray" id="status-filter-ro">DESACTIVADO</span>
+                                </div>
+                            </button>
+
+                            <button class="filter-btn-card" id="btn-filter-uv" style="grid-column: span 2;">
+                                <div class="filter-icon-box">
+                                    <i data-lucide="zap" class="filter-icon"></i>
+                                </div>
+                                <div class="filter-text">
+                                    <span class="name">Esterilización UV (Desinfección)</span>
+                                    <span class="status text-gray" id="status-filter-uv">DESACTIVADO</span>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- SECCIÓN 3: DIAGNÓSTICO, SIMULACIÓN Y BITÁCORA (DERECHA) -->
+            <section class="grid-section col-diagnostic">
+
+                <!-- SIMULADOR DE CONTINGENCIAS -->
+                <div class="dashboard-card glass">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i data-lucide="flame" class="title-icon text-red"></i>
+                            <span>Simulador de Contingencias</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p class="section-desc">Haga clic en un evento para alterar las condiciones del agua
+                            artificialmente y evaluar el sistema.</p>
+                        <div class="simulation-buttons-grid">
+                            <button class="btn btn-danger btn-sim" id="sim-heavy-rain">
+                                <i data-lucide="cloud-rain" class="btn-icon"></i>
+                                <span>Lluvia Torrencial</span>
+                            </button>
+                            <button class="btn btn-danger btn-sim" id="sim-chemical-acid">
+                                <i data-lucide="skull" class="btn-icon"></i>
+                                <span>Derrame Ácido</span>
+                            </button>
+                            <button class="btn btn-danger btn-sim" id="sim-chemical-alkaline">
+                                <i data-lucide="beaker" class="btn-icon"></i>
+                                <span>Derrame Alcalino</span>
+                            </button>
+                            <button class="btn btn-warning btn-sim" id="sim-leak">
+                                <i data-lucide="shield-alert" class="btn-icon"></i>
+                                <span>Fuga en Tanque</span>
+                            </button>
+                        </div>
+                        <div class="sim-actions-footer">
+                            <button class="btn btn-success w-full" id="sim-reset">
+                                <i data-lucide="rotate-ccw" class="btn-icon"></i>
+                                <span>Restablecer Condiciones Óptimas</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GRÁFICOS HISTÓRICOS -->
+                <div class="dashboard-card glass chart-card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i data-lucide="line-chart" class="title-icon"></i>
+                            <span>Tendencias Históricas</span>
+                        </div>
+                        <div class="chart-tabs">
+                            <button class="chart-tab active" data-chart="ph">pH</button>
+                            <button class="chart-tab" data-chart="turbidity">Turbidez</button>
+                            <button class="chart-tab" data-chart="level">Nivel</button>
+                        </div>
+                    </div>
+                    <div class="card-body chart-body">
+                        <div class="chart-container">
+                            <canvas id="historicalChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BITÁCORA Y REPORTES -->
+                <div class="dashboard-card glass log-card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i data-lucide="terminal" class="title-icon"></i>
+                            <span>Bitácora del Sistema</span>
+                        </div>
+                        <button class="btn btn-sm btn-primary-outline" id="btn-export-csv">
+                            <i data-lucide="download" class="btn-icon"></i>
+                            <span>Exportar CSV</span>
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="terminal-log" id="system-logs">
+                            <!-- Los logs se inyectarán en tiempo real vía JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ALARMA GENERAL / PANTALLA CRÍTICA -->
+    <div class="alarm-overlay" id="critical-alarm-overlay">
+        <div class="alarm-content">
+            <div class="alarm-siren"></div>
+            <h2>¡ALARMA CRÍTICA DE AGUA!</h2>
+            <p id="alarm-details">Monitoreo detecta desbordamiento eminente de contaminantes o nivel del tanque fuera de
+                parámetros seguros.</p>
+            <div class="alarm-controls">
+                <button class="btn btn-danger" id="btn-mute-alarm">Silenciar Alarma</button>
+                <button class="btn btn-outline" id="btn-override-system">Sobrescribir Automatización (Manual)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cargar módulos JS de simulación, gráficos e inicialización general -->
+    <script src="js/simulation.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
